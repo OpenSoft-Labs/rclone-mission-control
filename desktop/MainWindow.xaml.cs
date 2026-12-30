@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         {
             ChannelSelector.SelectedIndex = (int)ReadChannel(preferences);
             StartupChecks.IsChecked = preferences?.GetValue("StartupChecks") as int? != 0;
+            ShowAtSignIn.IsChecked = preferences?.GetValue("ShowWindowAtSignIn") as int? == 1;
             AppearanceSelector.SelectedIndex = preferences?.GetValue("Appearance") switch
             {
                 "Light" => 1,

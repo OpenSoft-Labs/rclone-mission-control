@@ -15,6 +15,22 @@ var url = $"{UpdateChecker.Repository}/releases/download/{tag}/{name}";
 var release = new UpdateChecker.Release(tag, false, true,
     [new UpdateChecker.Asset(name, "uploaded", bytes.Length, url, digest)], "Fixture notes");
 
+UpdateChecker.Release Fixture(string version, bool preview)
+{
+    var file = $"Rclone-Mission-Control-{version}-Setup.exe";
+    return new(version, false, preview, [new UpdateChecker.Asset(file, "uploaded", bytes.Length,
+        $"{UpdateChecker.Repository}/releases/download/{version}/{file}", digest)]);
+}
+
+UpdateChecker.Release[] candidates = [release, Fixture("v0.1.2", false), Fixture("v0.1.4-beta", false),
+    Fixture("v0.2.0", false), Fixture("v0.2.0-beta", true), Fixture("v0.1.5-rc", true)];
+Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Stable, "0.2.0-alpha")?.Tag == "v0.1.2",
+    "Stable rollback must select an older stable tag.");
+Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Beta, "0.2.0-alpha")?.Tag == "v0.1.4-beta",
+    "Beta rollback must retain promoted beta tags and exclude release candidates.");
+Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Stable, "0.1.2") is null,
+    "Rollback must exclude the installed build.");
+
 Require(UpdateChecker.FindNewest([release], UpdateChecker.ReleaseChannel.Stable) is null,
     "Stable update checks must not select an alpha release.");
 var alpha = UpdateChecker.FindNewest([release], UpdateChecker.ReleaseChannel.Alpha);

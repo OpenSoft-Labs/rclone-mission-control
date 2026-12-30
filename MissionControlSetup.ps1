@@ -688,7 +688,7 @@ $script:SetupForm.Controls.Add($preserveMappings)
 
 $script:StartupCheck = New-Object System.Windows.Forms.CheckBox
 $script:StartupCheck.Name = "StartAtSignIn"
-$script:StartupCheck.Text = "Start Mission Control when I sign in (adds it to Windows Startup Apps)"
+$script:StartupCheck.Text = "Start Mission Control at sign-in (background by default)"
 $script:StartupCheck.Checked = $true
 $script:StartupCheck.AutoSize = $true
 $script:StartupCheck.Anchor = "Bottom,Left"

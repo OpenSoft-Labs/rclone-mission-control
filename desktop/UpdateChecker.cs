@@ -8,8 +8,9 @@ namespace MissionControl.Desktop;
 
 internal static class UpdateChecker
 {
-    internal const string Repository = "https://github.com/User-4945/rclone-mission-control";
-    private const string ReleasesApi = "https://api.github.com/repos/User-4945/rclone-mission-control/releases";
+    private const string Project = "OpenSoft-Labs/rclone-mission-control";
+    internal const string Repository = "https://github.com/" + Project;
+    private const string ReleasesApi = "https://api.github.com/repos/" + Project + "/releases";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(12) };
 
     internal static string InstalledVersion =>
@@ -22,7 +23,7 @@ internal static class UpdateChecker
         Client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
-    internal static async Task<UpdateOffer?> CheckAsync(ReleaseChannel channel)
+    internal static async Task<UpdateOffer?> CheckAsync(ReleaseChannel channel, bool rollback = false)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         UpdateOffer? newest = null;
@@ -30,7 +31,7 @@ internal static class UpdateChecker
         {
             var releases = await Client.GetFromJsonAsync<Release[]>(
                 $"{ReleasesApi}?per_page=100&page={page}", deadline.Token) ?? [];
-            var candidate = FindNewest(releases, channel);
+            var candidate = FindNewest(releases, channel, rollback ? InstalledVersion : null);
             if (candidate is not null && (newest is null || CompareVersions(candidate.Tag, newest.Tag) > 0))
                 newest = candidate;
             if (releases.Length < 100)
@@ -38,7 +39,7 @@ internal static class UpdateChecker
         }
     }
 
-    internal static UpdateOffer? FindNewest(IEnumerable<Release> releases, ReleaseChannel channel)
+    internal static UpdateOffer? FindNewest(IEnumerable<Release> releases, ReleaseChannel channel, string? olderThan = null)
     {
         UpdateOffer? newest = null;
         foreach (var release in releases)
@@ -47,9 +48,21 @@ internal static class UpdateChecker
                 !IsEligible(channel, release.Prerelease, suffix))
                 continue;
 
+            if (olderThan != null)
+            {
+                var target = channel switch
+                {
+                    ReleaseChannel.Stable => suffix.Length == 0,
+                    ReleaseChannel.Beta => suffix.Split('.', '-')[0] == "beta",
+                    _ => false
+                };
+                if (!target || CompareVersions(release.Tag, olderThan) >= 0) continue;
+            }
+
             var expectedName = $"Rclone-Mission-Control-{release.Tag}-Setup.exe";
             var asset = release.Assets?.FirstOrDefault(item =>
                 item.State == "uploaded" && item.Size > 0 &&
+                (olderThan == null || Regex.IsMatch(item.Digest ?? "", @"\Asha256:[a-fA-F0-9]{64}\z")) &&
                 string.Equals(item.Name, expectedName, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(item.Url, $"{Repository}/releases/download/{release.Tag}/{item.Name}",
                     StringComparison.Ordinal));

@@ -364,6 +364,13 @@
                             <TextBlock Text="Choose your appearance. Mission Control keeps its API on this computer only."
                                        Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,22"/>
                             <Border Style="{StaticResource FluentCardStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <CheckBox x:Name="ShowAtSignIn" Content="Show the dashboard at Windows sign-in" Click="ShowAtSignIn_Click"/>
+                                    <TextBlock Text="When startup is enabled, leave this off to run in the background. AutoMount follows your drive settings."
+                                               Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource FluentCardStyle}" Margin="0,0,0,14">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <StackPanel>
@@ -457,6 +464,8 @@
                                     <WrapPanel>
                                         <Button x:Name="CheckUpdatesButton" Content="Check for updates"
                                                 Style="{StaticResource ShellButtonStyle}" Margin="0,0,8,8" Click="CheckUpdates_Click"/>
+                                        <Button x:Name="RollbackStable" Content="Roll back to stable" Style="{StaticResource ShellButtonStyle}" Margin="0,0,8,8" Click="Rollback_Click"/>
+                                        <Button x:Name="RollbackBeta" Content="Roll back to beta" Style="{StaticResource ShellButtonStyle}" Margin="0,0,8,8" Click="Rollback_Click"/>
                                         <Button x:Name="DownloadUpdateButton" Content="Download, verify &amp; install" Visibility="Collapsed"
                                                 Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,8" Click="DownloadUpdate_Click"/>
                                         <Button x:Name="LaterButton" Content="Remind tomorrow" Visibility="Collapsed"

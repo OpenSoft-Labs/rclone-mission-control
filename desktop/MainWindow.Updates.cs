@@ -52,6 +52,16 @@ public partial class MainWindow
         }
     }
 
+    private void ShowAtSignIn_Click(object sender, RoutedEventArgs e)
+    {
+        var show = ShowAtSignIn.IsChecked == true;
+        if (!SavePreference(key => key.SetValue("ShowWindowAtSignIn", show ? 1 : 0), UpdateStatus.Text))
+        {
+            ShowAtSignIn.IsChecked = !show;
+            MessageBox.Show(this, "Windows could not save your sign-in preference.");
+        }
+    }
+
     private void ShowOffer(UpdateChecker.UpdateOffer? offer)
     {
         _updateOffer = offer;
@@ -68,6 +78,7 @@ public partial class MainWindow
 
     private void SetUpdateBusy(bool busy)
     {
+        RollbackStable.IsEnabled = RollbackBeta.IsEnabled =
         CheckUpdatesButton.IsEnabled = ChannelSelector.IsEnabled = StartupChecks.IsEnabled =
             DownloadUpdateButton.IsEnabled = SkipButton.IsEnabled = LaterButton.IsEnabled = !busy;
     }
@@ -75,7 +86,10 @@ public partial class MainWindow
     private void UpdateNotice_Click(object sender, RoutedEventArgs e) => AboutNavigation.IsChecked = true;
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckUpdatesAsync(false);
 
-    private async Task CheckUpdatesAsync(bool automatic)
+    private async void Rollback_Click(object sender, RoutedEventArgs e) =>
+        await CheckUpdatesAsync(false, sender == RollbackStable ? UpdateChecker.ReleaseChannel.Stable : UpdateChecker.ReleaseChannel.Beta);
+
+    private async Task CheckUpdatesAsync(bool automatic, UpdateChecker.ReleaseChannel? rollback = null)
     {
         if (!CheckUpdatesButton.IsEnabled) return;
         SetUpdateBusy(true);
@@ -83,9 +97,22 @@ public partial class MainWindow
         UpdateStatus.Text = "Checking GitHub for Windows installers…";
         try
         {
-            var channel = (UpdateChecker.ReleaseChannel)ChannelSelector.SelectedIndex;
-            var offer = await UpdateChecker.CheckAsync(channel);
+            var channel = rollback ?? (UpdateChecker.ReleaseChannel)ChannelSelector.SelectedIndex;
+            var offer = await UpdateChecker.CheckAsync(channel, rollback.HasValue);
             if (!IsLoaded) return;
+            if (rollback.HasValue)
+            {
+                if (offer is null)
+                {
+                    UpdateStatus.Text = $"No older {channel} installer with a SHA-256 digest was found.";
+                    return;
+                }
+                ShowOffer(offer);
+                SkipButton.Visibility = LaterButton.Visibility = UpdateNotice.Visibility = Visibility.Collapsed;
+                DownloadUpdateButton.Content = $"Download and verify {offer.Tag}";
+                UpdateStatus.Text = $"Rollback from {UpdateChecker.InstalledVersion} to {offer.Tag}. Older setup may install alongside Rclone. Back up your settings and drive mappings first.";
+                return;
+            }
             if (offer is null || UpdateChecker.CompareVersions(offer.Tag, UpdateChecker.InstalledVersion) <= 0)
             {
                 UpdateStatus.Text = offer is null ? $"No eligible {channel} installer was found."
@@ -149,24 +176,31 @@ public partial class MainWindow
             }
 
             using var verified = await UpdateDownload.OpenVerifiedAsync(_installer, offer, _windowLifetime.Token);
+            var rollback = UpdateChecker.CompareVersions(offer.Tag, UpdateChecker.InstalledVersion) < 0;
             var confirmation = MessageBox.Show(
+                rollback
+                    ? $"Close Mission Control {UpdateChecker.InstalledVersion} and open verified setup for {offer.Tag}?\n\nOlder versions may install alongside rclone.exe, leave this version installed and use separate settings. Review the destination and drive mappings in setup."
+                    :
                 $"Version {offer.Tag} is downloaded and verified.\n\nMission Control will close and Windows Setup will open. Your Rclone configuration and Mission Control preferences will be preserved.\n\nInstall this update now?",
-                "Install verified Mission Control update",
+                rollback ? "Confirm rollback" : "Install verified Mission Control update",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information,
-                MessageBoxResult.Yes);
+                rollback ? MessageBoxResult.No : MessageBoxResult.Yes);
             if (confirmation != MessageBoxResult.Yes)
             {
                 UpdateStatus.Text = $"Verified installer for {offer.Tag} is ready. Select install when you are ready to close Mission Control.";
-                DownloadUpdateButton.Content = "Install verified update";
+                DownloadUpdateButton.Content = rollback ? $"Open setup for {offer.Tag}" : "Install verified update";
                 LaterButton.Content = "Install later";
                 return;
             }
 
             UpdateStatus.Text = "Opening verified Windows Setup…";
             var start = new ProcessStartInfo(_installer) { UseShellExecute = true };
-            start.ArgumentList.Add("--upgrade-from");
-            start.ArgumentList.Add(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+            if (!rollback)
+            {
+                start.ArgumentList.Add("--upgrade-from");
+                start.ArgumentList.Add(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+            }
             using var setup = Process.Start(start) ?? throw new IOException("Windows could not start setup.");
             Close();
         }

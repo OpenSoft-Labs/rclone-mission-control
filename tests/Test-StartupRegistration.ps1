@@ -8,6 +8,25 @@ $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ("MissionControl-Startup-" +
 [void][IO.Directory]::CreateDirectory($fixtureRoot)
 
 try {
+    # Intercept both registry reads and process creation within this scope.
+    & {
+        function Get-ItemPropertyValue { $preference }
+        function Start-Process {
+            param($FilePath, $WorkingDirectory, $ArgumentList, $WindowStyle)
+            if ($preference -eq 1) {
+                if ($ArgumentList -or $WindowStyle) { throw "Explicit dashboard launch was suppressed." }
+            }
+            elseif ($ArgumentList -ne '--api-check' -or $WindowStyle -ne 'Hidden') {
+                throw "Background sign-in must use the hidden service path."
+            }
+            return "launched"
+        }
+        foreach ($preference in @($null, 0, 1)) {
+            $result = & (Join-Path $projectRoot "Invoke-MissionControlSignIn.ps1") -LaunchDesktop
+            if ($result -ne "launched") { throw "Sign-in did not start the requested service or dashboard." }
+        }
+    }
+
     & $startupManager -Action Enable -LaunchDesktop -StartupDirectory $fixtureRoot -Confirm:$false
     $status = & $startupManager -Action Status -StartupDirectory $fixtureRoot
     if (-not $status.Enabled -or [IO.Path]::GetFileName($status.Target) -ine "wscript.exe" -or

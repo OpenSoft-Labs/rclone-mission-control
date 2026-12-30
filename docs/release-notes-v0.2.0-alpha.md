@@ -6,6 +6,9 @@ This document tracks work that prepares the **v0.2.0-alpha** development line. I
 
 ## Goals
 
+- Sign-in starts the local service silently by default. Enable **Show the dashboard at Windows sign-in** in Settings to open the window. AutoMount runs independently.
+- In About, choose **Roll back to stable** or **Roll back to beta** to find the newest older matching tag and verify its installer. Back up settings and mappings before continuing. Legacy setup installs beside Rclone and may leave both versions installed.
+
 - Harden public download discovery (GitHub Pages) so stable and prerelease channels resolve independently.
 - Surface published EXE SHA-256 digests on the project site when present in release notes.
 - Keep installer payload allowlist contract checks mandatory.
