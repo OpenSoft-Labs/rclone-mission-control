@@ -115,6 +115,8 @@ internal static class UpdateChecker
         var match = Regex.Match(input ?? "",
             @"\Av?(?<core>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))(?<suffix>-(?:[0-9A-Za-z-]+\.)*[0-9A-Za-z-]+)?\z");
         suffix = match.Groups["suffix"].Success ? match.Groups["suffix"].Value[1..] : "";
+        // Published stable aliases have the same precedence as the bare version.
+        if (suffix == "stable") suffix = "";
         var validCore = Version.TryParse(match.Groups["core"].Value, out var parsed);
         core = parsed ?? new Version();
         return validCore && suffix.Split('.').All(part =>

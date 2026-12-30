@@ -22,12 +22,15 @@ UpdateChecker.Release Fixture(string version, bool preview)
         $"{UpdateChecker.Repository}/releases/download/{version}/{file}", digest)]);
 }
 
-UpdateChecker.Release[] candidates = [release, Fixture("v0.1.2", false), Fixture("v0.1.4-beta", false),
+UpdateChecker.Release[] candidates = [release, Fixture("v0.1.2", false), Fixture("v0.1.4-stable", false),
+    Fixture("v0.1.2-beta", true),
     Fixture("v0.2.0", false), Fixture("v0.2.0-beta", true), Fixture("v0.1.5-rc", true)];
-Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Stable, "0.2.0-alpha")?.Tag == "v0.1.2",
+Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Stable, "0.2.0-alpha")?.Tag == "v0.1.4-stable",
     "Stable rollback must select an older stable tag.");
-Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Beta, "0.2.0-alpha")?.Tag == "v0.1.4-beta",
-    "Beta rollback must retain promoted beta tags and exclude release candidates.");
+Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Beta, "0.2.0-alpha")?.Tag == "v0.1.2-beta",
+    "Beta rollback must exclude stable releases and release candidates.");
+Require(UpdateChecker.CompareVersions("v0.1.4-stable", "0.1.4") == 0,
+    "A stable alias must not trigger a repeated update.");
 Require(UpdateChecker.FindNewest(candidates, UpdateChecker.ReleaseChannel.Stable, "0.1.2") is null,
     "Rollback must exclude the installed build.");
 

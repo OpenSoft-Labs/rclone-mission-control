@@ -4,11 +4,11 @@
 
 ![Rclone Mission Control radar logo](./favicon.svg)
 
-[**Download latest stable release**](https://github.com/User-4945/rclone-mission-control/releases/latest) · [All releases](https://github.com/User-4945/rclone-mission-control/releases) · [Privacy](./PRIVACY.md) · [Security](./SECURITY.md) · [Code signing](./CODE_SIGNING_POLICY.md) · [Report a bug](https://github.com/User-4945/rclone-mission-control/issues) · [Discussions](https://github.com/User-4945/rclone-mission-control/discussions)
+[**Download latest stable release**](https://github.com/OpenSoft-Labs/rclone-mission-control/releases/latest) · [All releases](https://github.com/OpenSoft-Labs/rclone-mission-control/releases) · [Privacy](./PRIVACY.md) · [Security](./SECURITY.md) · [Code signing](./CODE_SIGNING_POLICY.md) · [Report a bug](https://github.com/OpenSoft-Labs/rclone-mission-control/issues) · [Discussions](https://github.com/OpenSoft-Labs/rclone-mission-control/discussions)
 
-> **Current stable release:** `v0.1.2`. Development builds are published as GitHub pre-releases. Monitoring works without drive mappings or WinFsp. Health checks do not restart mounts or reconnect accounts. Recovery and automatic mounting require explicit operator preferences.
+> Monitoring works without drive mappings or WinFsp. Health checks do not restart mounts or reconnect accounts. Recovery and automatic mounting require explicit operator preferences.
 
-> **Release status:** `v0.1.2` is the latest stable release. `v0.1.9-alpha.1` is the current published development pre-release; it corrects the incomplete setup payload in `v0.1.9-alpha`. Preparation for **v0.2.0-alpha** (Pages channel reliability, checksum visibility, signing readiness, deeper diagnostics) has begun on `main` (PR #8 merged); no `v0.2.0-alpha` tag or release has been published yet.
+> **Latest stable** [v0.1.4-stable](https://github.com/OpenSoft-Labs/rclone-mission-control/releases/latest) · **Prerelease** [v0.2.0-alpha.1](https://github.com/OpenSoft-Labs/rclone-mission-control/releases/tag/v0.2.0-alpha.1) fixes drive-letter selection in Windows Setup.
 >
 > **Independent project:** Not affiliated with, endorsed by or maintained by the official Rclone project. Rclone must be installed separately.
 
@@ -52,7 +52,7 @@ Managing several Rclone cloud remotes can mean switching between commands, logs 
 ### Quick start
 
 1. Install Rclone and configure a remote.
-2. Download the **Windows Setup EXE** from [Releases](https://github.com/User-4945/rclone-mission-control/releases). The published installer is **unsigned**; an optional ZIP is also available.
+2. Download the **Windows Setup EXE** from [Releases](https://github.com/OpenSoft-Labs/rclone-mission-control/releases). The published installer is **unsigned**; an optional ZIP is also available.
 3. Close any running Mission Control window and run setup.
 4. Select the existing folder containing `rclone.exe`. Beginning with `v0.1.8-alpha-3`, Mission Control installs independently under `%LOCALAPPDATA%\\Programs\\Rclone Mission Control` and references Rclone in its existing location.
 5. Inspect the discovered remotes. Choose a free drive letter or **Monitoring only**, opt individual remotes into **Mount at sign-in**, and review the separate **Start Mission Control when I sign in** choice.
@@ -108,14 +108,14 @@ For an upgrade, close Mission Control, select the same existing Rclone folder, a
 
 ## Report bugs and suggest features
 
-[**Open a GitHub issue**](https://github.com/User-4945/rclone-mission-control/issues) with:
+[**Open a GitHub issue**](https://github.com/OpenSoft-Labs/rclone-mission-control/issues) with:
 
 - Mission Control, Windows and Rclone versions.
 - Steps to reproduce the problem.
 - Non-secret error messages.
 - A **reviewed, redacted** diagnostics export, if useful.
 
-Never upload `rclone.conf`, OAuth tokens, personal cloud data or unredacted logs. Discuss ideas in [GitHub Discussions](https://github.com/User-4945/rclone-mission-control/discussions).
+Never upload `rclone.conf`, OAuth tokens, personal cloud data or unredacted logs. Discuss ideas in [GitHub Discussions](https://github.com/OpenSoft-Labs/rclone-mission-control/discussions).
 
 ## Developers and testers
 
@@ -132,7 +132,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\\tests\\Test-WindowsS
 
 A passing isolated regression check does not prove an unreleased installer or live cloud-mount behaviour is safe. Test installers on disposable Windows environments, and never run destructive tests against real cloud accounts.
 
-[Roadmap](./docs/roadmap.md) · [v0.2.0-alpha preparation](./docs/release-notes-v0.2.0-alpha.md) · [v0.1.9-alpha.1 notes](./docs/release-notes-v0.1.9-alpha.1.md) · [v0.1.9-alpha notes](./docs/release-notes-v0.1.9-alpha.md) · [v0.1.8-alpha-3 notes](./docs/release-notes-v0.1.8-alpha-3.md)
+[Roadmap](./docs/roadmap.md) · [v0.2.0-alpha.1 notes](./docs/release-notes-v0.2.0-alpha.md) · [v0.1.9-alpha.1 notes](./docs/release-notes-v0.1.9-alpha.1.md) · [v0.1.9-alpha notes](./docs/release-notes-v0.1.9-alpha.md) · [v0.1.8-alpha-3 notes](./docs/release-notes-v0.1.8-alpha-3.md)
 
 ## Privacy, dependencies and code signing
 

@@ -84,37 +84,37 @@ const notesExeHash = "b".repeat(64);
 const notesZipHash = "c".repeat(64);
 
 const stableRelease = {
-  tag_name: "v0.1.2",
+  tag_name: "v0.1.4-stable",
   draft: false,
   prerelease: false,
   published_at: "2026-12-20T08:25:58Z",
-  html_url: "https://github.com/User-4945/rclone-mission-control/releases/tag/v0.1.2",
+  html_url: "https://github.com/OpenSoft-Labs/rclone-mission-control/releases/tag/v0.1.4-stable",
   body: `ZIP SHA-256: ${notesZipHash}\nSetup EXE SHA-256: ${notesExeHash}`,
   assets: [
     {
-      name: "Rclone-Mission-Control-v0.1.2-Setup.exe",
-      browser_download_url: "https://example.test/v0.1.2-Setup.exe",
+      name: "Rclone-Mission-Control-v0.1.4-stable-Setup.exe",
+      browser_download_url: "https://example.test/v0.1.4-stable-Setup.exe",
       digest: `sha256:${apiExeHash}`,
     },
     {
-      name: "Rclone-Mission-Control-v0.1.2.zip",
-      browser_download_url: "https://example.test/v0.1.2.zip",
+      name: "Rclone-Mission-Control-v0.1.4-stable.zip",
+      browser_download_url: "https://example.test/v0.1.4-stable.zip",
       digest: `sha256:${notesZipHash}`,
     },
   ],
 };
 
 const previewRelease = {
-  tag_name: "v0.1.9-alpha.1",
+  tag_name: "v0.2.0-alpha.1",
   draft: false,
   prerelease: true,
   published_at: "2026-12-20T18:17:38Z",
-  html_url: "https://github.com/User-4945/rclone-mission-control/releases/tag/v0.1.9-alpha.1",
+  html_url: "https://github.com/OpenSoft-Labs/rclone-mission-control/releases/tag/v0.2.0-alpha.1",
   body: `ZIP checksum: ${notesZipHash}`,
   assets: [
     {
-      name: "Rclone-Mission-Control-v0.1.9-alpha.1-Setup.exe",
-      browser_download_url: "https://example.test/v0.1.9-alpha.1-Setup.exe",
+      name: "Rclone-Mission-Control-v0.2.0-alpha.1-Setup.exe",
+      browser_download_url: "https://example.test/v0.2.0-alpha.1-Setup.exe",
     },
   ],
 };
@@ -133,7 +133,7 @@ const failStatus = (status) => Promise.resolve({ ok: false, status, json: async 
   );
 
   const fromNotes = context.getExeSha256(
-    { name: "Rclone-Mission-Control-v0.1.2-Setup.exe" },
+    { name: "Rclone-Mission-Control-v0.1.4-stable-Setup.exe" },
     `ZIP: ${notesZipHash}\nEXE: ${notesExeHash}`
   );
   assert.deepEqual(
@@ -155,10 +155,10 @@ const failStatus = (status) => Promise.resolve({ ok: false, status, json: async 
     url.endsWith("/latest") ? okJson(stableRelease) : okJson([previewRelease, stableRelease])
   );
   await context.loadReleaseChannels();
-  assert.equal(elements.stableVersion.textContent, "v0.1.2");
+  assert.equal(elements.stableVersion.textContent, "v0.1.4-stable");
   assert.equal(elements.stableHash.textContent, `SHA-256 (EXE): ${apiExeHash.toUpperCase()}`);
   assert.equal(elements.stableHash.hidden, false);
-  assert.equal(elements.previewVersion.textContent, "v0.1.9-alpha.1");
+  assert.equal(elements.previewVersion.textContent, "v0.2.0-alpha.1");
   assert.equal(elements.previewHash.hidden, true);
   assert.equal(elements.releaseStatus.textContent, "Stable and prerelease versions verified from GitHub Releases.");
 }
@@ -169,8 +169,8 @@ const failStatus = (status) => Promise.resolve({ ok: false, status, json: async 
     url.endsWith("/latest") ? failStatus(403) : okJson([previewRelease, stableRelease])
   );
   await context.loadReleaseChannels();
-  assert.equal(elements.stableVersion.textContent, "v0.1.2");
-  assert.equal(elements.previewVersion.textContent, "v0.1.9-alpha.1");
+  assert.equal(elements.stableVersion.textContent, "v0.1.4-stable");
+  assert.equal(elements.previewVersion.textContent, "v0.2.0-alpha.1");
   assert.equal(elements.releaseStatus.textContent, "Stable and prerelease versions verified from GitHub Releases.");
 }
 
@@ -180,7 +180,7 @@ const failStatus = (status) => Promise.resolve({ ok: false, status, json: async 
     url.endsWith("/latest") ? okJson(stableRelease) : failStatus(500)
   );
   await context.loadReleaseChannels();
-  assert.equal(elements.stableVersion.textContent, "v0.1.2");
+  assert.equal(elements.stableVersion.textContent, "v0.1.4-stable");
   assert.equal(elements.previewVersion.textContent, "");
   assert.match(elements.releaseStatus.textContent, /Stable release verified/);
 }
@@ -192,7 +192,7 @@ const failStatus = (status) => Promise.resolve({ ok: false, status, json: async 
   );
   await context.loadReleaseChannels();
   assert.equal(elements.stableVersion.textContent, "");
-  assert.equal(elements.previewVersion.textContent, "v0.1.9-alpha.1");
+  assert.equal(elements.previewVersion.textContent, "v0.2.0-alpha.1");
   assert.match(elements.releaseStatus.textContent, /Prerelease verified/);
 }
 

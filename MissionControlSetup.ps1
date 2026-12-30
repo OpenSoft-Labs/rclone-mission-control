@@ -9,6 +9,7 @@ param(
     [switch]$Automation,
 
     [switch]$UiSmokeTest,
+    [switch]$ExerciseDriveEditor,
 
     [string]$RcloneInstallPath,
 
@@ -820,30 +821,27 @@ function Update-RemoteGridChoices {
                 }
             }
             foreach ($otherName in $selections.Keys) {
-                if ($otherName -ne $name -and $selections[$otherName] -match "^[A-Za-z]:?$") {
+                if ($otherName -cne $name -and $selections[$otherName] -match "^[A-Za-z]:?$") {
                     [void]$reserved.Add($selections[$otherName].TrimEnd(":").ToUpperInvariant() + ":")
                 }
             }
 
             $cell = [System.Windows.Forms.DataGridViewComboBoxCell]$row.Cells["drive"]
-            $cell.Items.Clear()
-            $cell.Items.Add("Monitoring only") | Out-Null
+            # WinForms formats the current value during CommitEdit. Never remove it
+            # or rebuild the active editor while the selection is being committed.
+            if ($cell.IsInEditMode) { continue }
+            $insertAt = 1
             foreach ($codePoint in 67..90) {
                 $drive = "$([char]$codePoint):"
-                $isOwnSavedDrive = $script:SavedMappings.ContainsKey($name) -and
-                    $script:SavedMappings[$name].Drive -eq $drive -and $selected -eq $drive
-                if ($reserved.Contains($drive)) {
+                if ($drive -ne $selected -and ($reserved.Contains($drive) -or $inventory.ContainsKey($drive))) {
+                    if ($cell.Items.Contains($drive)) { $cell.Items.Remove($drive) }
                     continue
                 }
-                if ($inventory.ContainsKey($drive) -and -not $isOwnSavedDrive) {
-                    continue
+                if (-not $cell.Items.Contains($drive)) {
+                    $cell.Items.Insert($insertAt, $drive)
                 }
-                $cell.Items.Add($drive) | Out-Null
+                $insertAt++
             }
-            if ($selected -ne "Monitoring only" -and -not $cell.Items.Contains($selected)) {
-                $cell.Items.Add($selected) | Out-Null
-            }
-            $cell.Value = $selected
         }
     }
     finally {
@@ -976,8 +974,13 @@ $openConfigButton.Add_Click({
 
 $script:RemoteGrid.add_CurrentCellDirtyStateChanged({
     if ($script:RemoteGrid.IsCurrentCellDirty) {
-        $script:RemoteGrid.CommitEdit([System.Windows.Forms.DataGridViewDataErrorContexts]::Commit)
+        [void]$script:RemoteGrid.CommitEdit([System.Windows.Forms.DataGridViewDataErrorContexts]::Commit)
     }
+})
+
+$script:RemoteGrid.add_CellEndEdit({
+    param($sender, $edit)
+    if ($edit.ColumnIndex -eq $sender.Columns["drive"].Index) { Update-RemoteGridChoices }
 })
 
 $script:RemoteGrid.add_CellValueChanged({
@@ -1109,6 +1112,32 @@ else {
 }
 
 if ($UiSmokeTest) {
+    if ($ExerciseDriveEditor) {
+        $script:SetupForm.Opacity = 0
+        $script:SetupForm.ShowInTaskbar = $false
+        $grid = $script:RemoteGrid
+        $grid.add_DataError({ param($sender, $eventArgs)
+            $script:DriveEditorError = $eventArgs.Exception.Message
+        })
+        $script:DriveEditorError = $null
+        $script:SetupForm.Show()
+        $cell = $grid.Rows[0].Cells["drive"]
+        $other = $grid.Rows[1].Cells["drive"]
+        $letter = $cell.Items[1]
+        foreach ($choice in @($letter, "Monitoring only")) {
+            $grid.CurrentCell = $cell
+            if (-not $grid.BeginEdit($true)) { throw "Could not start drive editing." }
+            $grid.EditingControl.SelectedItem = $choice
+            $grid.NotifyCurrentCellDirty($true)
+            [void]$grid.EndEdit()
+            $grid.CurrentCell = $other
+            $grid.Refresh()
+            if ($script:DriveEditorError) { throw $script:DriveEditorError }
+            if ($cell.Value -ne $choice -or $other.Items.Contains($letter) -ne ($choice -eq "Monitoring only")) {
+                throw "Drive selection or reservation failed for $choice."
+            }
+        }
+    }
     $smokeResult = [pscustomobject]@{
         SourceRoot = $script:SourceRoot
         WindowTitle = $script:SetupForm.Text

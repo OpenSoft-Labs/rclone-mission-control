@@ -62,7 +62,8 @@ function Invoke-SetupAutomation {
 function Invoke-SetupUiSmokeTest {
     param(
         [string]$PreferredRoot = $InstallRoot,
-        [switch]$OmitSourcePath
+        [switch]$OmitSourcePath,
+        [switch]$ExerciseDriveEditor
     )
 
     $arguments = @(
@@ -73,6 +74,7 @@ function Invoke-SetupUiSmokeTest {
         $arguments += @("-SourcePath", $ProjectRoot)
     }
     $arguments += @("-PreferredRcloneRoot", $PreferredRoot, "-UiSmokeTest")
+    if ($ExerciseDriveEditor) { $arguments += "-ExerciseDriveEditor" }
     $output = @(
         & $PowerShellExecutable @arguments
     )
@@ -205,7 +207,7 @@ try {
     Write-Output "PASS: missing installation leaves setup unselected and Apply disabled"
     Write-Output "PASS: WinForms setup window controls and default shortcut selection"
 
-    $selectedRootCheck = Invoke-SetupUiSmokeTest
+    $selectedRootCheck = Invoke-SetupUiSmokeTest -ExerciseDriveEditor
     Assert-True ($selectedRootCheck.DefaultPreselectedPath -ceq $InstallRoot) `
         "A valid preferred Rclone folder must be preselected."
     Assert-True (@($selectedRootCheck.RemoteNames) -ccontains "Archive Europe" -and

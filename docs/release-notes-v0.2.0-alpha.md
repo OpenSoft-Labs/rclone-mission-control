@@ -1,8 +1,8 @@
-# v0.2.0-alpha — preparation notes
+# v0.2.0-alpha.1 — Windows Setup fix
 
-This document tracks work that prepares the **v0.2.0-alpha** development line. It is not a published release until a matching Git tag and GitHub release exist.
+Windows Setup keeps the selected drive letter valid while editing. Choosing **Monitoring only** releases the letter for other remotes. The updater also recognises **v0.1.4-stable** for stable rollback.
 
-`v0.1.2` remains the latest stable release until a later promotion. `v0.1.9-alpha.1` remains the latest published prerelease until a newer prerelease is tagged.
+## v0.2.0-alpha
 
 ## Goals
 
